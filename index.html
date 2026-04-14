@@ -1,0 +1,618 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Anna Punk Time — Birthday Edition</title>
+    <style>
+      :root {
+        --primary: #ff2d55;
+        --primary-glow: rgba(255, 45, 85, 0.5);
+        --gold: #ffcc00;
+        --bg-dark: #0f0f0f;
+        --bg-card: #1a1a1a;
+        --text-main: #ffffff;
+        --text-dim: #a0a0a0;
+        --border: #333333;
+        --font-sans:
+          "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+          sans-serif;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        background-color: #050505;
+        color: var(--text-main);
+        font-family: var(--font-sans);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+        padding: 20px;
+      }
+
+      #game-container {
+        width: 100%;
+        max-width: 420px;
+        background: var(--bg-dark);
+        border: 1px solid var(--border);
+        border-radius: 24px;
+        overflow: hidden;
+        box-shadow:
+          0 20px 50px rgba(0, 0, 0, 0.5),
+          0 0 20px var(--primary-glow);
+        position: relative;
+      }
+
+      /* Header & Progress */
+      .header {
+        background: linear-gradient(to bottom, #222, #111);
+        padding: 20px;
+        text-align: center;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .title-row {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        margin-bottom: 5px;
+      }
+
+      .title-row h1 {
+        font-size: 1.2rem;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        color: var(--primary);
+        text-shadow: 0 0 10px var(--primary-glow);
+      }
+
+      .birthday-badge {
+        background: var(--gold);
+        color: black;
+        font-size: 10px;
+        font-weight: 800;
+        padding: 2px 8px;
+        border-radius: 10px;
+        text-transform: uppercase;
+      }
+
+      /* Stats Bar */
+      .stats-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        padding: 15px 20px;
+        background: #111;
+        gap: 10px;
+      }
+
+      .stat-box {
+        background: var(--bg-card);
+        padding: 10px;
+        border-radius: 12px;
+        border: 1px solid var(--border);
+        text-align: center;
+      }
+
+      .stat-label {
+        font-size: 10px;
+        color: var(--text-dim);
+        text-transform: uppercase;
+        margin-bottom: 4px;
+      }
+
+      .stat-value {
+        font-size: 1.2rem;
+        font-weight: 700;
+        color: var(--primary);
+      }
+
+      /* Main Scene */
+      #scene {
+        padding: 25px 20px;
+        min-height: 400px;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .icon-container {
+        width: 80px;
+        height: 80px;
+        background: var(--bg-card);
+        border-radius: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 20px;
+        font-size: 40px;
+        border: 1px solid var(--border);
+        box-shadow: inset 0 0 15px rgba(255, 45, 85, 0.1);
+      }
+
+      .scenario-text {
+        font-size: 1.1rem;
+        line-height: 1.6;
+        text-align: center;
+        margin-bottom: 25px;
+        font-weight: 400;
+      }
+
+      /* Choices */
+      .choices-list {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .choice-btn {
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        padding: 15px;
+        border-radius: 16px;
+        color: var(--text-main);
+        text-align: left;
+        cursor: pointer;
+        transition: all 0.2s;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 0.95rem;
+      }
+
+      .choice-btn:hover {
+        border-color: var(--primary);
+        background: #252525;
+        transform: translateY(-2px);
+      }
+
+      .choice-btn:active {
+        transform: translateY(0);
+      }
+
+      .choice-btn:disabled {
+        opacity: 0.6;
+        cursor: default;
+        transform: none;
+      }
+
+      .delay-pill {
+        font-size: 11px;
+        font-weight: 700;
+        padding: 4px 10px;
+        border-radius: 20px;
+        white-space: nowrap;
+      }
+
+      .pill-good {
+        background: rgba(76, 175, 80, 0.2);
+        color: #4caf50;
+      }
+      .pill-bad {
+        background: rgba(255, 45, 85, 0.2);
+        color: #ff2d55;
+      }
+
+      /* Feedback Area */
+      #feedback-area {
+        margin-top: 20px;
+        padding: 15px;
+        border-radius: 12px;
+        display: none;
+        font-size: 0.9rem;
+        line-height: 1.4;
+        animation: fadeIn 0.3s ease;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      /* Navigation */
+      #next-btn {
+        margin-top: 20px;
+        background: var(--primary);
+        color: white;
+        border: none;
+        padding: 16px;
+        border-radius: 16px;
+        font-weight: 700;
+        cursor: pointer;
+        display: none;
+        width: 100%;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        box-shadow: 0 10px 20px rgba(255, 45, 85, 0.3);
+      }
+
+      /* End Screen */
+      #end-screen {
+        display: none;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 40px 20px;
+        text-align: center;
+      }
+
+      .result-circle {
+        width: 120px;
+        height: 120px;
+        border-radius: 60px;
+        background: var(--primary);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 50px;
+        margin-bottom: 20px;
+        box-shadow: 0 0 30px var(--primary-glow);
+      }
+
+      .result-title {
+        font-size: 1.8rem;
+        margin-bottom: 10px;
+      }
+      .result-desc {
+        color: var(--text-dim);
+        margin-bottom: 30px;
+        line-height: 1.5;
+      }
+
+      .restart-btn {
+        background: transparent;
+        border: 2px solid var(--primary);
+        color: var(--primary);
+        padding: 12px 30px;
+        border-radius: 30px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.3s;
+      }
+
+      .restart-btn:hover {
+        background: var(--primary);
+        color: white;
+      }
+
+      /* Delay Bar */
+      .delay-progress-container {
+        height: 6px;
+        background: #222;
+        width: 100%;
+      }
+
+      #delay-progress-bar {
+        height: 100%;
+        background: var(--primary);
+        width: 0%;
+        transition: width 0.5s ease;
+        box-shadow: 0 0 10px var(--primary);
+      }
+
+      /* Icons */
+      svg {
+        vertical-align: middle;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="game-container">
+      <div class="header">
+        <div class="title-row">
+          <h1>Anna Punk Time</h1>
+          <span class="birthday-badge">Birthday Ed.</span>
+        </div>
+        <p style="font-size: 12px; color: var(--text-dim)">
+          Gestisci il ritardo nel giorno del tuo compleanno!
+        </p>
+      </div>
+
+      <div class="delay-progress-container">
+        <div id="delay-progress-bar"></div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="stat-label">Ritardo Totale</div>
+          <div class="stat-value" id="stat-total">0 min</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Situazione</div>
+          <div class="stat-value" id="stat-step">1 / 5</div>
+        </div>
+      </div>
+
+      <div id="scene">
+        <div class="icon-container" id="scene-icon">
+          <!-- SVG placeholder -->
+        </div>
+        <div class="scenario-text" id="scenario-text">
+          Stai caricando il gioco...
+        </div>
+        <div class="choices-list" id="choices-list">
+          <!-- Buttons inject -->
+        </div>
+        <div id="feedback-area"></div>
+        <button id="next-btn" onclick="nextStep()">
+          Continua la giornata →
+        </button>
+      </div>
+
+      <div id="end-screen">
+        <div class="result-circle" id="end-emoji">🎸</div>
+        <h2 class="result-title" id="end-title">Risultato!</h2>
+        <p class="result-desc" id="end-desc"></p>
+        <div class="stat-box" style="width: 100%; margin-bottom: 20px">
+          <div class="stat-label">Record Storico</div>
+          <div class="stat-value" id="stat-record">—</div>
+        </div>
+        <button class="restart-btn" onclick="resetGame()">Ricomincia</button>
+      </div>
+    </div>
+
+    <script>
+      // Icons components
+      const ICONS = {
+        clock: `<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>`,
+        guitar: `<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 7 1-5 5 1-1 5z"/><path d="M6.3 20.3a4.7 4.7 0 0 0 6.4 0l.1-.1-4.7-4.7-.1.1a4.7 4.7 0 0 0 0 6.4Z"/><path d="m19 13-9-9"/><path d="m15 17-3-3"/></svg>`,
+        cat: `<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5c.67 0 1.35.09 2 .26 1.78-2 5.03-2.84 6.42-2.26 1.4.58-.42 7-.42 7 .57 1.27.88 2.67.88 4.14 0 4.36-3.13 7.89-7 7.89s-7-3.53-7-7.89c0-1.47.31-2.87.88-4.14 0 0-1.82-6.42-.42-7 1.39-.58 4.64.26 6.42 2.26.65-.17 1.33-.26 2-.26Z"/><path d="M9 14v.01"/><path d="M15 14v.01"/></svg>`,
+        party: `<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-8a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8"/><path d="M4 16s.5-1 2-1 2.5 2 4 2 2.5-2 4-2 2.5 2 4 2 2-1 2-1"/><path d="M2 21h20"/><path d="M7 8V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v3"/></svg>`,
+        cake: `<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-8a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8"/><path d="M4 16s.5-1 2-1 2.5 2 4 2 2.5-2 4-2 2.5 2 4 2 2-1 2-1"/><path d="M2 21h20"/><path d="M7 8V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v3"/></svg>`,
+      };
+
+      const SCENARIOS = [
+        {
+          title: "Il risveglio regale",
+          icon: ICONS.clock,
+          text: "È il tuo compleanno! La sveglia suona alle 08:00. Hai promesso di portare le brioche in ufficio alle 09:00.",
+          choices: [
+            {
+              text: "Scatto felino! Oggi è il mio giorno.",
+              delay: 0,
+              fb: "Incredibile. Forse è l'effetto dell'età che avanza?",
+              type: "good",
+            },
+            {
+              text: "Controllo i messaggi di auguri... per 20 minuti.",
+              delay: 20,
+              fb: "Social Anna strikes again. Il telefono è una trappola.",
+              type: "bad",
+            },
+            {
+              text: "Birillo ha deciso che oggi non ci si alza. 🐱",
+              delay: 45,
+              fb: "Il gatto ha sempre la precedenza. Anche sul tuo compleanno.",
+              type: "bad",
+            },
+          ],
+        },
+        {
+          title: "L'Outfit Punk",
+          icon: ICONS.guitar,
+          text: "Vuoi un look memorabile. Ma la maglietta preferita dei Ramones è sotto una montagna di vestiti.",
+          choices: [
+            {
+              text: "Prendo la prima cosa nera che vedo.",
+              delay: 5,
+              fb: "Punk is simplicity. Rapida ed efficace.",
+              type: "good",
+            },
+            {
+              text: "Faccio la lavatrice d'urgenza.",
+              delay: 35,
+              fb: "35 minuti per un ciclo breve? Sei ottimista.",
+              type: "bad",
+            },
+            {
+              text: "Provo 14 combinazioni diverse.",
+              delay: 50,
+              fb: "Arriverai bellissima, ma a festa quasi finita.",
+              type: "bad",
+            },
+          ],
+        },
+        {
+          title: "Regalo Last-Minute",
+          icon: ICONS.party,
+          text: "Ti ricordi che devi passare a prendere il tuo stesso regalo che hai ordinato in negozio.",
+          choices: [
+            {
+              text: "Passo stasera, ora vado dritta.",
+              delay: 0,
+              fb: "Responsabile! I colleghi apprezzeranno.",
+              type: "good",
+            },
+            {
+              text: "Solo 5 minuti, il negozio è di strada (bugia).",
+              delay: 25,
+              fb: "Hai trovato traffico e una vecchia amica. Classico.",
+              type: "bad",
+            },
+          ],
+        },
+        {
+          title: "Il tragitto critico",
+          icon: ICONS.cat,
+          text: "Sei in auto/bus. Un tizio attraversa lentamente con un gatto nel trasportino. Ti fermi a guardare?",
+          choices: [
+            {
+              text: "Saluto da lontano e proseguo.",
+              delay: 2,
+              fb: "Resisti alla tentazione felina. Brava.",
+              type: "good",
+            },
+            {
+              text: "Mi fermo a chiedere di che razza è.",
+              delay: 15,
+              fb: "Anna, il gatto non scappava. Tu sì.",
+              type: "bad",
+            },
+          ],
+        },
+        {
+          title: "Il gran finale",
+          icon: ICONS.cake,
+          text: "Stasera c'è la tua festa! Gli invitati arrivano alle 20:00. Sono le 19:45 e sei ancora sotto la doccia.",
+          choices: [
+            {
+              text: "Doccia fredda in 2 minuti. Record.",
+              delay: 10,
+              fb: "I capelli sono bagnati, ma sei lì!",
+              type: "good",
+            },
+            {
+              text: "Playlist 'Getting Ready' e ballo nuda.",
+              delay: 40,
+              fb: "Ti trovano che canti ancora nello specchio.",
+              type: "bad",
+            },
+            {
+              text: "Ordino pizza per tutti perché non ho cucinato.",
+              delay: 60,
+              fb: "La regina arriva sempre per ultima. È la regola.",
+              type: "bad",
+            },
+          ],
+        },
+      ];
+
+      let currentStep = 0;
+      let totalDelay = 0;
+      let record = localStorage.getItem("anna_punk_record") || 0;
+
+      function initUI() {
+        document.getElementById("stat-record").textContent = record + " min";
+        updateStep();
+      }
+
+      function updateStep() {
+        if (currentStep >= SCENARIOS.length) {
+          showEnd();
+          return;
+        }
+
+        const s = SCENARIOS[currentStep];
+        document.getElementById("stat-step").textContent =
+          `${currentStep + 1} / ${SCENARIOS.length}`;
+        document.getElementById("scene-icon").innerHTML = s.icon;
+        document.getElementById("scenario-text").textContent = s.text;
+
+        const list = document.getElementById("choices-list");
+        list.innerHTML = "";
+
+        s.choices.forEach((c, index) => {
+          const btn = document.createElement("button");
+          btn.className = "choice-btn";
+          btn.innerHTML = `
+                <span>${c.text}</span>
+                <span class="delay-pill ${c.delay === 0 ? "pill-good" : "pill-bad"}">
+                    ${c.delay === 0 ? "Puntuale!" : "+" + c.delay + " min"}
+                </span>
+            `;
+          btn.onclick = () => makeChoice(index);
+          list.appendChild(btn);
+        });
+
+        document.getElementById("next-btn").style.display = "none";
+        document.getElementById("feedback-area").style.display = "none";
+
+        // Update progress bar
+        const progress = (currentStep / SCENARIOS.length) * 100;
+        document.getElementById("delay-progress-bar").style.width =
+          progress + "%";
+      }
+
+      function makeChoice(idx) {
+        const choice = SCENARIOS[currentStep].choices[idx];
+        totalDelay += choice.delay;
+
+        document.getElementById("stat-total").textContent = totalDelay + " min";
+
+        const fb = document.getElementById("feedback-area");
+        fb.textContent = choice.fb;
+        fb.style.display = "block";
+        fb.style.background =
+          choice.type === "good"
+            ? "rgba(76, 175, 80, 0.15)"
+            : "rgba(255, 45, 85, 0.15)";
+        fb.style.border = `1px solid ${choice.type === "good" ? "#4caf50" : "#ff2d55"}`;
+
+        // Disable all buttons
+        const btns = document.querySelectorAll(".choice-btn");
+        btns.forEach((b) => (b.disabled = true));
+
+        document.getElementById("next-btn").style.display = "block";
+      }
+
+      function nextStep() {
+        currentStep++;
+        updateStep();
+      }
+
+      function showEnd() {
+        document.getElementById("scene").style.display = "none";
+        const end = document.getElementById("end-screen");
+        end.style.display = "flex";
+
+        document.getElementById("delay-progress-bar").style.width = "100%";
+
+        let title, desc, emoji;
+
+        if (totalDelay === 0) {
+          emoji = "👑";
+          title = "Miracolo di Compleanno!";
+          desc =
+            "Sei stata puntualissima. Sei sicura di essere Anna? Controlla la carta d'identità.";
+        } else if (totalDelay < 40) {
+          emoji = "🍰";
+          title = "Quasi Svizzera!";
+          desc = `Solo ${totalDelay} minuti di ritardo. Per essere il tuo compleanno, è praticamente un record di puntualità!`;
+        } else if (totalDelay < 100) {
+          emoji = "🎸";
+          title = "Punk al Punto Giusto";
+          desc = `Hai accumulato ${totalDelay} minuti. I tuoi amici hanno già iniziato a mangiare la torta, ma ti vogliono bene lo stesso.`;
+        } else {
+          emoji = "🐱";
+          title = "Leggenda del Ritardo";
+          desc = `${totalDelay} minuti... hai praticamente festeggiato il compleanno il giorno dopo. Birillo è fiero di te.`;
+        }
+
+        document.getElementById("end-emoji").textContent = emoji;
+        document.getElementById("end-title").textContent = title;
+        document.getElementById("end-desc").textContent = desc;
+
+        // Update record if it's the "best" (most punk/highest delay or just save it)
+        if (totalDelay > record) {
+          record = totalDelay;
+          localStorage.setItem("anna_punk_record", record);
+          document.getElementById("stat-record").textContent =
+            record + " min (Nuovo!)";
+        }
+      }
+
+      function resetGame() {
+        currentStep = 0;
+        totalDelay = 0;
+        document.getElementById("stat-total").textContent = "0 min";
+        document.getElementById("scene").style.display = "flex";
+        document.getElementById("end-screen").style.display = "none";
+        updateStep();
+      }
+
+      // Start
+      initUI();
+    </script>
+  </body>
+</html>
